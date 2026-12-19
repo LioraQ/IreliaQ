@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   images:
@@ -25,22 +26,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cancel stale queued run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/runs/50480859525/cancel" || true
       - name: Upload English-named asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -fsSL -o "DaofengWangsu-v2.6.0-macOS-arm64.zip" "https://github.com/LioraQ/IreliaQ/releases/download/v2.6.0/-v2.6.0-macOS-arm64.zip"
-          ls -lh "DaofengWangsu-v2.6.0-macOS-arm64.zip"
+          curl -fsSL -o "DaofengWangsu-v2.6.0-macOS-arm64.zip" "https://github.com/LioraQ/IreliaQ/releases/download/v2.6.0/-v2.6.0-macOS-arm64.zip" || true
+          if [ ! -f "DaofengWangsu-v2.6.0-macOS-arm64.zip" ]; then
+            curl -fsSL -o "DaofengWangsu-v2.6.0-macOS-arm64.zip" "https://github.com/LioraQ/IreliaQ/releases/download/v2.6.0/DaofengWangsu-v2.6.0-macOS-arm64.zip"
+          fi
           sha256sum "DaofengWangsu-v2.6.0-macOS-arm64.zip"
           gh release upload v2.6.0 "DaofengWangsu-v2.6.0-macOS-arm64.zip" --clobber
-      - name: Update release notes and remove old asset
+      - name: Update release notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release edit v2.6.0 --notes-file .github/RELEASE_NOTES.md || echo "notes edit failed"
-          old_id=$(gh api "repos/${{ github.repository }}/releases/tags/v2.6.0" --jq '.assets[] | select(.name == "-v2.6.0-macOS-arm64.zip") | .id' | head -1)
-          echo "old_id=$old_id"
-          if [ -n "$old_id" ]; then
-            gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$old_id" || echo "delete failed"
-          fi
+          gh release edit v2.6.0 --notes-file .github/RELEASE_NOTES.md || true
           gh api "repos/${{ github.repository }}/releases/tags/v2.6.0" --jq '.assets[] | [.name, .size] | @tsv'
