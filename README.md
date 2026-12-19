@@ -54,6 +54,12 @@
 | :---: | :---: |
 | <img src="docs/images/gpu.png" width="290" alt="GPU 实时占用" /> | <img src="docs/images/temp.png" width="290" alt="温度传感器详情" /> |
 
+### 菜单栏 · 实时网速
+
+<p align="center">
+  <img src="docs/images/menubar.png" width="520" alt="菜单栏实时网速显示" />
+</p>
+
 ---
 
 ## 功能特性

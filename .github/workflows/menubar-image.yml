@@ -1,0 +1,30 @@
+name: Add menu bar preview image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/menubar-image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download menu bar preview
+        run: |
+          curl -fsSL -o docs/images/menubar.png "https://tmpfiles.org/dl/1797682703.5fb45b7d6da7e4ae/w1AHB9NnMabO/menubar.png"
+          echo "b16be792148aae163e80b46942729411  docs/images/menubar.png" | md5sum -c -
+          file docs/images/menubar.png
+      - name: Commit image and remove helper
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/images/menubar.png
+          git rm .github/workflows/menubar-image.yml
+          git commit -m "添加菜单栏网速展示图"
+          git push
