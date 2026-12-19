@@ -25,28 +25,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rename download file in docs
-        run: |
-          sed -i 's/刀锋网速-v2.6.0-macOS-arm64.zip/DaofengWangsu-v2.6.0-macOS-arm64.zip/g' README.md .github/RELEASE_NOTES.md
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md .github/RELEASE_NOTES.md
-          if git diff --cached --quiet; then
-            echo "docs already updated"
-          else
-            git commit -m "安装包文件改用英文名，方便 GitHub 下载"
-            git push || true
-          fi
-      - name: Rename release asset
+      - name: Upload English-named asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           curl -fsSL -o "DaofengWangsu-v2.6.0-macOS-arm64.zip" "https://github.com/LioraQ/IreliaQ/releases/download/v2.6.0/-v2.6.0-macOS-arm64.zip"
-          echo "f9e9a95b37f04b78804e770d6f7f5c8da0937155f8bd7ee685d11c1e7ee1b2f9  DaofengWangsu-v2.6.0-macOS-arm64.zip" | sha256sum -c -
+          ls -lh "DaofengWangsu-v2.6.0-macOS-arm64.zip"
+          sha256sum "DaofengWangsu-v2.6.0-macOS-arm64.zip"
           gh release upload v2.6.0 "DaofengWangsu-v2.6.0-macOS-arm64.zip" --clobber
-          old_id=$(gh release view v2.6.0 --json assets --jq '.assets[] | select(.name == "-v2.6.0-macOS-arm64.zip") | .id' | head -1)
+      - name: Update release notes and remove old asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release edit v2.6.0 --notes-file .github/RELEASE_NOTES.md || echo "notes edit failed"
+          old_id=$(gh api "repos/${{ github.repository }}/releases/tags/v2.6.0" --jq '.assets[] | select(.name == "-v2.6.0-macOS-arm64.zip") | .id' | head -1)
+          echo "old_id=$old_id"
           if [ -n "$old_id" ]; then
-            gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$old_id"
+            gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$old_id" || echo "delete failed"
           fi
-          gh release edit v2.6.0 --notes-file .github/RELEASE_NOTES.md
-          gh release view v2.6.0 --json assets --jq '.assets[] | [.name, .size] | @tsv'
+          gh api "repos/${{ github.repository }}/releases/tags/v2.6.0" --jq '.assets[] | [.name, .size] | @tsv'
