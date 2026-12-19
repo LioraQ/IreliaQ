@@ -47,7 +47,7 @@
 
 - macOS 13 或更高版本
 - 安装 Xcode 命令行工具即可（不需要完整 Xcode）：`xcode-select --install`
-- 主要在 Apple Silicon 机器上开发和测试；Intel 机器理论可编译，未实测
+- 主要在当前 Apple Silicon 机器上开发和测试；Intel 机器理论可编译，未实测
 
 ## 构建
 
@@ -72,7 +72,7 @@ bash install.sh
 
 ## 可选：温度读取工具（nsbtemp）
 
-顶部「温度」需要读取 AppleSMC，而读取 SMC 需要 root 权限。仓库附带了九十几行源码的小工具 `tools/nsbtemp.c`：装好后 App 直接调用、不弹密码。不装也能用，温度会显示 `—`（或退回系统传感器接口，读到就显示）。
+顶部「温度」需要读取 AppleSMC，而读取 SMC 需要 root 权限。仓库附带了几十行源码的小工具 `tools/nsbtemp.c`：装好后 App 直接调用、不弹密码。不装也能用，温度会显示 `—`（或退回系统传感器接口，读到就显示）。
 
 ```bash
 cd tools
@@ -120,7 +120,7 @@ build.sh / install.sh
 
 ## 提示音、图标与背景图
 
-- 提示音：关闭程序成功的提示音是百目项目自制音效（风格类似 Face ID，不是苹果原版音效，无版权问题）。为百目仓库只放文本文件，音频压缩后以文本形式保存在 `Resources/faceid.m4a.base64`，构建时会自动解码并转成 `faceid.wav` 放进 App；本地已经有 `Resources/faceid.wav` 时则直接使用。想换自己的音效，把 wav 放到 `Resources/faceid.wav` 再构建即可（该文件已加入 `.gitignore`）。
+- 提示音：关闭程序成功的提示音是本项目自制音效（风格类似 Face ID，不是苹果原版音效，无版权问题）。为了仓库只放文本文件，音频压缩后以文本形式保存在 `Resources/faceid.m4a.base64`，构建时会自动解码并转成 `faceid.wav` 放进 App；本地已经有 `Resources/faceid.wav` 时则直接使用。想换自己的音效，把 wav 放到 `Resources/faceid.wav` 再构建即可（该文件已加入 `.gitignore`）。
 - 图标：艾瑞莉娅头像，直接从《英雄联盟》官方基础原画（官方原画居中版）里裁出脸部做的圆角图标，不是第三方改图；原画版权归 Riot Games 所有，仅作非商业同人展示（遵循 Riot Games 粉丝内容政策 Legal Jibber Jabber，与 Riot Games 官方无关、未获其背书）。图标源被拆成 `Resources/appicon.svg.part01` 到 `part35` 三十五段小文本保存（拼起来就是内嵌头像图的 SVG），构建时会自动拼回并生成 `AppIcon.icns`。
 - 背景图：界面里每个页面背后的淡淡原画来自《英雄联盟》艾瑞莉娅官方原画，版权归 Riot Games 所有，仅作非商业同人展示（遵循 Riot Games 粉丝内容政策 Legal Jibber Jabber，与 Riot Games 官方无关、未获其背书）。图片以文本形式拆成 `Resources/irelia.jpg.b64.part01` 到 `part19` 十九段小文本保存，构建时自动拼回并解码成 jpg；不想显示可以在设置里关掉，深浅也可以在设置里从 0% 调到 100%。
 
