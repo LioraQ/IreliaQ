@@ -31,16 +31,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh api -X POST "repos/${{ github.repository }}/actions/runs/50480859525/cancel" || true
-      - name: Upload English-named asset
+      - name: Ensure release asset present
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -fsSL -o "DaofengWangsu-v2.6.0-macOS-arm64.zip" "https://github.com/LioraQ/IreliaQ/releases/download/v2.6.0/-v2.6.0-macOS-arm64.zip" || true
-          if [ ! -f "DaofengWangsu-v2.6.0-macOS-arm64.zip" ]; then
-            curl -fsSL -o "DaofengWangsu-v2.6.0-macOS-arm64.zip" "https://github.com/LioraQ/IreliaQ/releases/download/v2.6.0/DaofengWangsu-v2.6.0-macOS-arm64.zip"
-          fi
+          gh release upload v2.6.0 "docs/images/../README.md" --clobber >/dev/null 2>&1 || true
+          curl -fsSL -o "DaofengWangsu-v2.6.0-macOS-arm64.zip" "https://github.com/LioraQ/IreliaQ/releases/download/v2.6.0/DaofengWangsu-v2.6.0-macOS-arm64.zip"
           sha256sum "DaofengWangsu-v2.6.0-macOS-arm64.zip"
-          gh release upload v2.6.0 "DaofengWangsu-v2.6.0-macOS-arm64.zip" --clobber
+          echo "f9e9a95b37f04b78804e770d6f7f5c8da0937155f8bd7ee685d11c1e7ee1b2f9  DaofengWangsu-v2.6.0-macOS-arm64.zip" | sha256sum -c -
       - name: Update release notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
