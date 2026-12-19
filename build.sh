@@ -40,28 +40,37 @@ if [ ! -f "$APP/Contents/Resources/faceid.wav" ] && [ -f "Resources/faceid.m4a.b
   fi
 fi
 
-# 没有现成的 irelia.jpg 时，从 Resources/irelia.jpg.base64 还原背景图
-if [ ! -f "$APP/Contents/Resources/irelia.jpg" ] && [ -f "Resources/irelia.jpg.base64" ]; then
-  if base64 -D -i "Resources/irelia.jpg.base64" -o "build/irelia.jpg" 2>/dev/null; then
+# 没有现成的 irelia.jpg 时，按顺序拼回 Resources/irelia.jpg.b64.part01、02… 再解码还原背景图
+if [ ! -f "$APP/Contents/Resources/irelia.jpg" ] && [ -f "Resources/irelia.jpg.b64.part01" ]; then
+  cat Resources/irelia.jpg.b64.part* > build/irelia.b64
+  if base64 -D -i "build/irelia.b64" -o "build/irelia.jpg" 2>/dev/null; then
     mv "build/irelia.jpg" "$APP/Contents/Resources/irelia.jpg"
   fi
+  rm -f "build/irelia.b64"
 fi
 
-# 没有现成的 AppIcon.icns 时，用 Resources/appicon.svg 现场生成应用图标
-if [ ! -f "$APP/Contents/Resources/AppIcon.icns" ] && [ -f "Resources/appicon.svg" ]; then
-  echo "🎨 用 Resources/appicon.svg（艾瑞莉娅头像）生成应用图标…"
-  ICON_SET="build/AppIcon.iconset"
-  RENDERED="build/appicon.svg.png"
-  rm -rf "$ICON_SET" "$RENDERED"
-  mkdir -p "$ICON_SET"
-  qlmanage -t -s 1024 -o build Resources/appicon.svg >/dev/null 2>&1 || true
-  if [ -f "$RENDERED" ]; then
-    for s in 16 32 128 256 512; do
-      sips -z $s $s "$RENDERED" --out "$ICON_SET/icon_${s}x${s}.png" >/dev/null
-      sips -z $((s * 2)) $((s * 2)) "$RENDERED" --out "$ICON_SET/icon_${s}x${s}@2x.png" >/dev/null
-    done
-    iconutil -c icns "$ICON_SET" -o "$APP/Contents/Resources/AppIcon.icns"
+# 没有现成的 AppIcon.icns 时，用图标源码现场生成应用图标（干净克隆时按顺序拼回 SVG）
+ICON_SVG="Resources/appicon.svg"
+if [ ! -f "$APP/Contents/Resources/AppIcon.icns" ]; then
+  if [ ! -f "$ICON_SVG" ] && [ -f "Resources/appicon.svg.part01" ]; then
+    cat Resources/appicon.svg.part* | tr -d '\n' > build/appicon.svg
+    ICON_SVG="build/appicon.svg"
+  fi
+  if [ -f "$ICON_SVG" ]; then
+    echo "🎨 用图标源码（艾瑞莉娅头像）生成应用图标…"
+    ICON_SET="build/AppIcon.iconset"
+    RENDERED="build/appicon.svg.png"
     rm -rf "$ICON_SET" "$RENDERED"
+    mkdir -p "$ICON_SET"
+    qlmanage -t -s 1024 -o build "$ICON_SVG" >/dev/null 2>&1 || true
+    if [ -f "$RENDERED" ]; then
+      for s in 16 32 128 256 512; do
+        sips -z $s $s "$RENDERED" --out "$ICON_SET/icon_${s}x${s}.png" >/dev/null
+        sips -z $((s * 2)) $((s * 2)) "$RENDERED" --out "$ICON_SET/icon_${s}x${s}@2x.png" >/dev/null
+      done
+      iconutil -c icns "$ICON_SET" -o "$APP/Contents/Resources/AppIcon.icns"
+      rm -rf "$ICON_SET" "$RENDERED"
+    fi
   fi
 fi
 
