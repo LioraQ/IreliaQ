@@ -16,6 +16,9 @@ jobs:
       - name: Download README images
         run: |
           set -e
+          if [ -f docs/images/hero.png ] && [ -f docs/images/main.png ] && [ -f docs/images/settings.png ] && [ -f docs/images/gpu.png ] && [ -f docs/images/temp.png ] && [ -f docs/images/icon.png ]; then
+            echo "README images already present"; exit 0
+          fi
           mkdir -p docs/images
           curl -fsSL -o docs/images/icon.png "https://tmpfiles.org/dl/1797679118.b00e6bec26edd8c6/w2AwBxmN3GUl/icon.png"
           curl -fsSL -o docs/images/hero.png "https://tmpfiles.org/dl/1797679123.56eae764d9ed8169/wzA6BumtYalB/hero.png"
@@ -37,7 +40,7 @@ jobs:
           fi
 
   release:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
       - name: Build app
