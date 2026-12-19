@@ -60,6 +60,10 @@
   <img src="docs/images/menubar.png" width="520" alt="菜单栏实时网速显示" />
 </p>
 
+<p align="center">
+  <img src="docs/images/menubar-real.png" width="340" alt="菜单栏实时网速与设置面板" />
+</p>
+
 ---
 
 ## 功能特性
