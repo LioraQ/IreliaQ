@@ -1,0 +1,60 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download README images
+        run: |
+          set -e
+          mkdir -p docs/images
+          curl -fsSL -o docs/images/icon.png "https://tmpfiles.org/dl/1797679118.b00e6bec26edd8c6/w2AwBxmN3GUl/icon.png"
+          curl -fsSL -o docs/images/hero.png "https://tmpfiles.org/dl/1797679123.56eae764d9ed8169/wzA6BumtYalB/hero.png"
+          curl -fsSL -o docs/images/main.png "https://tmpfiles.org/dl/1797679126.71205bbe0a65eb88/wOAYB5mjYp71/main.png"
+          curl -fsSL -o docs/images/settings.png "https://tmpfiles.org/dl/1797679129.ff85916936571cc3/w2A5BemXYh1L/settings.png"
+          curl -fsSL -o docs/images/gpu.png "https://tmpfiles.org/dl/1797679132.87c9210acca8d1b7/wjA7Bcmi16w4/gpu.png"
+          curl -fsSL -o docs/images/temp.png "https://tmpfiles.org/dl/1797679135.b4aabc6a5622352f/wzAKB7mt1MR2/temp.png"
+          file docs/images/*.png
+      - name: Commit README images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/images/*.png
+          if git diff --cached --quiet; then
+            echo "README images already present"
+          else
+            git commit -m "添加首页配图与界面截图"
+            git push
+          fi
+
+  release:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app
+        run: |
+          sed -i.bak 's/^ARCH=\$(uname -m)$/ARCH=${ARCH:-$(uname -m)}/' build.sh
+          ARCH=arm64 bash build.sh
+      - name: Package
+        run: |
+          ditto -c -k --keepParent "build/刀锋网速.app" "刀锋网速-v2.6.0-macOS-arm64.zip"
+          ls -lh "刀锋网速-v2.6.0-macOS-arm64.zip"
+          codesign --verify --deep --strict "build/刀锋网速.app"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v2.6.0 >/dev/null 2>&1; then
+            gh release upload v2.6.0 "刀锋网速-v2.6.0-macOS-arm64.zip" --clobber
+          else
+            gh release create v2.6.0 "刀锋网速-v2.6.0-macOS-arm64.zip" --title "刀锋网速 v2.6.0" --notes-file .github/RELEASE_NOTES.md
+          fi
