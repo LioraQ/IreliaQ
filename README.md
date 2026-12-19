@@ -107,6 +107,8 @@ Sources/                     Swift 源码（AppKit）
   SoundPlayer.swift          提示音
   GPURankingReader.swift     每程序 GPU 读取（实验，未启用）
   main.swift / procshim.h
+  AppDelegate.swift.gz.b64           两个较大的源码以压缩文本保存（构建时自动还原）
+  PanelViewController.swift.gz.b64.part01~04
 Resources/
   appicon.svg.part01~35      应用图标源码分段文本（按顺序拼起来是 SVG，艾瑞莉娅头像，构建时自动生成 AppIcon.icns）
   faceid.m4a.base64          自制提示音（文本保存，构建时还原成 wav）
@@ -135,7 +137,7 @@ build.sh / install.sh
 - 双击程序图标关闭程序（带动效与提示音），右键可隐藏并在设置中恢复
 - 新增艾瑞莉娅背景图：每个页面背后可铺一张很淡的原画（默认开启，首次打开会询问是否显示，设置里可随时开关），设置里还可用滑块把深浅从 0% 调到 100%
 - 应用图标换成艾瑞莉娅头像（从官方原画裁出的圆角方形图标，构建时由 `Resources/appicon.svg.part01~35` 自动生成）
-- 构建脚本自动识别芯片架构，缺少 AppIcon.icns 时由 SVG 源码自动生成图标，缺少 faceid.wav 时由 base64 文本还原自制提示音，背景图和图标源码以分段文本方式保存在仓库里
+- 构建脚本自动识别芯片架构，缺少 AppIcon.icns 时由 SVG 源码自动生成图标，缺少 faceid.wav 时由 base64 文本还原自制提示音，背景图和图标源码以分段文本方式保存在仓库里；两个较大的源码文件也以压缩分段文本保存，构建时自动还原
 
 ## 许可
 

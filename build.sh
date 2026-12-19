@@ -12,12 +12,25 @@ export SWIFT_MODULECACHE_PATH="${TMPDIR:-/tmp}/nsb_cache"
 mkdir -p "$CLANG_MODULE_CACHE_PATH"
 
 SDK=$(xcrun --show-sdk-path)
-mkdir -p build
+mkdir -p build/gen
+
+# 干净克隆时：两个较大的源码文件以压缩文本保存在仓库里，先还原成 build/gen 下的 .swift
+GEN_SWIFT=()
+if [ ! -f "Sources/AppDelegate.swift" ] && [ -f "Sources/AppDelegate.swift.gz.b64" ]; then
+  if tr -d '\n' < "Sources/AppDelegate.swift.gz.b64" | base64 -D 2>/dev/null | gunzip > "build/gen/AppDelegate.swift" 2>/dev/null; then
+    GEN_SWIFT+=("build/gen/AppDelegate.swift")
+  fi
+fi
+if [ ! -f "Sources/PanelViewController.swift" ] && [ -f "Sources/PanelViewController.swift.gz.b64.part01" ]; then
+  if cat Sources/PanelViewController.swift.gz.b64.part* | tr -d '\n' | base64 -D 2>/dev/null | gunzip > "build/gen/PanelViewController.swift" 2>/dev/null; then
+    GEN_SWIFT+=("build/gen/PanelViewController.swift")
+  fi
+fi
 
 swiftc -sdk "$SDK" -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O \
   -target "${ARCH}-apple-macos13.0" \
   -import-objc-header Sources/procshim.h \
-  Sources/*.swift -o "build/$BIN_NAME"
+  Sources/*.swift "${GEN_SWIFT[@]}" -o "build/$BIN_NAME"
 
 APP="build/$APP_NAME.app"
 rm -rf "$APP"
