@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# 构建产物
+build/
+
+# 本地编译的辅助工具（从 tools/*.c 用 clang 现编即可）
+tools/nsbtemp
+tools/nsbgpu
+
+# 自制提示音：仓库里用 Resources/faceid.m4a.base64 保存，构建时自动还原成 wav
+Resources/faceid.wav
+
+# 艾瑞莉娅背景图：仓库里用 Resources/irelia.jpg.base64 保存，构建时自动还原成 jpg
+Resources/irelia.jpg
+
+# 应用图标：由 Resources/appicon.svg 在构建时自动生成，无需提交二进制
+Resources/AppIcon.icns
+
+# 旧版遗留资源，当前版本未使用
+Resources/StatusIcon.png
