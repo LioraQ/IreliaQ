@@ -30,7 +30,7 @@
 
 ## 下载安装
 
-前往 [**Releases 页面**](https://github.com/LioraQ/IreliaQ/releases/latest) 下载最新的 `刀锋网速-v2.6.0-macOS-arm64.zip`，解压后把「刀锋网速.app」拖进「应用程序」即可。
+前往 [**Releases 页面**](https://github.com/LioraQ/IreliaQ/releases/latest) 下载最新的 `DaofengWangsu-v2.6.0-macOS-arm64.zip`，解压后把「刀锋网速.app」拖进「应用程序」即可。
 
 - **系统要求**：macOS 13 Ventura 或更高版本
 - **芯片支持**：当前发布包为 Apple Silicon（M1 / M2 / M3 / M4）原生版本
